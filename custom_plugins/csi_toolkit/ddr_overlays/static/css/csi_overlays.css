@@ -86,7 +86,7 @@
 
 img#raceImage {
     max-width: 300px;
-    justify-self: center;
+    margin: 0 auto;
 }
 
 
