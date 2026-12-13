@@ -761,19 +761,8 @@ function build_elimination_brackets(race_bracket_type, race_class_id, ddr_pilot_
 
         for (let j = 0; j < filtered_slots.length; j++) {
             const slot = filtered_slots[j];
-            let pilot;
-
-            if (slot.pilot_id === 0) {
-                // try to get the pilot from completed heats
-                if (slot.method == 1) {
-                    // heat
-                    const leaderboard_type = ddr_race_data.heats[slot.seed_id]?.leaderboard.meta.primary_leaderboard;
-                    pilot = ddr_race_data.heats[slot.seed_id]?.leaderboard[leaderboard_type].find(p => p.position === slot.seed_rank);
-                }
-            } else {
-                // pilot available
-                pilot = ddr_pilot_data.find(p => p.pilot_id === slot.pilot_id);
-            }
+            const pilot_id = resolve_slot_pilot_id(slot, ddr_race_data);
+            const pilot = (pilot_id != null) ? ddr_pilot_data.find(p => p.pilot_id == pilot_id) : undefined;
 
             if (pilot) {
                 let flagImg = getFlagURL(pilot.pilot_id, ddr_pilot_data);
@@ -816,6 +805,34 @@ function build_elimination_brackets(race_bracket_type, race_class_id, ddr_pilot_
             }
         }
     }
+}
+
+/* Restituisce il pilot_id di uno slot: quello assegnato (heat confermata) oppure quello
+ * calcolato in anticipo dai risultati, con la stessa logica di RotorHazard (heat_automation.py).
+ * Restituisce null se il seed non ? ancora calcolabile. */
+function resolve_slot_pilot_id(slot, ddr_race_data) {
+    if (slot.pilot_id) {
+        return slot.pilot_id;
+    }
+    if (!slot.seed_id || !slot.seed_rank) {
+        return null;
+    }
+
+    let positions;
+    if (slot.method == 1) { // heat
+        const lb = ddr_race_data?.heats?.[slot.seed_id]?.leaderboard;
+        positions = lb?.[lb?.meta?.primary_leaderboard];
+    } else if (slot.method == 2) { // class
+        const race_class = ddr_race_data?.classes?.[slot.seed_id];
+        if (race_class?.ranking) { // ranking method (es. brackets)
+            positions = race_class.ranking.ranking;
+        } else {
+            const lb = race_class?.leaderboard;
+            positions = lb?.[lb?.meta?.primary_leaderboard];
+        }
+    }
+
+    return positions?.[slot.seed_rank - 1]?.pilot_id ?? null;
 }
 
 function get_method_descriptor(ddr_pilot_data, ddr_heat_data, ddr_class_data, method, seed, rank, pilot_id) {

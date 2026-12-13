@@ -77,6 +77,14 @@
         rotorhazard.timer.race.start(race_start_pi, staging_start_pi);
     }
 
+    // ridisegna il tabellone a ogni aggiornamento; ddr_race_data può mancare (nessun risultato ancora)
+    function render_brackets() {
+        if (!ddr_pilot_data || !ddr_heat_data || !ddr_class_data) {
+            return;
+        }
+        build_elimination_brackets('{{ bracket_type }}', '{{ class_id }}', ddr_pilot_data, ddr_heat_data, ddr_class_data, ddr_race_data);
+    }
+
     $(document).ready(function () {
         // get pi time
         rotorhazard.pi_time_request = window.performance.now();
@@ -91,20 +99,23 @@
             rotorhazard.event.pilot_attributes = msg.attributes;
             rotorhazard.event.pilots = msg.pilots;
             rotorhazard.options.pilotSort = msg.pilotSort;
-            ddr_pilot_data = msg.pilots;    
+            ddr_pilot_data = msg.pilots;
+            render_brackets();
         });
 
         socket.on('class_data', function (msg) {
             ddr_class_data = msg.classes;
+            render_brackets();
         });
 
         socket.on('heat_data', function (msg) {
             ddr_heat_data = msg.heats;
+            render_brackets(); // es. conferma dei piloti di una heat
         });
 
         socket.on('result_data', function (msg) {
             ddr_race_data = msg;
-            build_elimination_brackets('{{ bracket_type }}', '{{ class_id }}', ddr_pilot_data, ddr_heat_data, ddr_class_data, ddr_race_data);
+            render_brackets();
         });
 
         socket.on('heartbeat', default_handler['heartbeat']);
