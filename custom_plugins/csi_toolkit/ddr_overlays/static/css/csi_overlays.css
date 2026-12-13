@@ -395,7 +395,7 @@ div#node-avatar-container img {
 .lbh-driver {
     background: #222;
     border-radius: 8px;
-    width: 134px;
+    width: 164px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -429,7 +429,7 @@ div#node-avatar-container img {
 
 .lbh-name {
     font-size: 0.95em;
-    max-width: 70px;
+    max-width: 100px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -438,7 +438,7 @@ div#node-avatar-container img {
 .lbh-info-row {
     display: flex;
     justify-content: end;
-    width: 139px;
+    width: 169px;
     margin-top: 1px;
 }
 
