@@ -166,7 +166,7 @@
                             reader.readAsDataURL(file);
 
                             // Send to server (file name is modified to make sure it follows the naming convention)
-                            const newFile = new File([file], pilot.callsign.replace(/ /g,"_").toLowerCase() + ".webp", { type: file.type });
+                            const newFile = new File([file], imgFileBase(pilot.callsign) + ".webp", { type: file.type });
                             const formData = new FormData();
                             formData.append("file", newFile);
                             formData.append("pilot_id", pilot.id);
@@ -224,7 +224,7 @@
                                 reader.readAsDataURL(file);
 
                                 // Send to server (file name is modified to make sure it follows the naming convention)
-                                const newFile = new File([file], team.replace(/ /g,"_").toLowerCase() + ".png", { type: file.type });
+                                const newFile = new File([file], imgFileBase(team) + ".png", { type: file.type });
                                 const formData = new FormData();
                                 formData.append("file", newFile);
 

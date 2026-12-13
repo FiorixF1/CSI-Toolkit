@@ -593,8 +593,19 @@ function getPilotFlag(pilot_id, ddr_pilot_data) {
     return 'it';
 }
 
+function imgFileBase(name) {
+    // File name (without extension) for logos: whitespace -> "_", lowercase
+    return String(name ?? '').replace(/ /g, '_').toLowerCase();
+}
+
+function encodePathSegment(s) {
+    // HTML escaping
+    return encodeURIComponent(s).replace(/['()*!]/g,
+        c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+}
+
 function getPilotImgURL(pilot) {
-    let pilotImg = '/shared/avatars/' + pilot.callsign.replace(/ /g,"_").toLowerCase() + '.webp';
+    let pilotImg = '/shared/avatars/' + encodePathSegment(imgFileBase(pilot.callsign)) + '.webp';
     if (!imageExists(pilotImg)) {
         pilotImg = '/csi_toolkit/ddr_overlays/static/imgs/no_avatar.png';
     }
@@ -602,7 +613,7 @@ function getPilotImgURL(pilot) {
 }
 
 function getTeamImgURL(team) {
-    let teamImg = '/csi_toolkit/ddr_overlays/static/imgs/teams/' + team?.replace(/ /g,"_").toLowerCase() + '.png';
+    let teamImg = '/csi_toolkit/ddr_overlays/static/imgs/teams/' + encodePathSegment(imgFileBase(team)) + '.png';
     if (!imageExists(teamImg)) {
         teamImg = '/csi_toolkit/ddr_overlays/static/imgs/no_team.png';
     }

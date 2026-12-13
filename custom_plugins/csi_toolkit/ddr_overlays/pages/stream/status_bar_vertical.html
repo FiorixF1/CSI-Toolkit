@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="RotorHazard">
     <meta name="google" content="notranslate">
-    <title>Stream Top Bar - {{ getOption("timerName") }}</title>
+    <title>Vertical Status Bar</title>
 
     <!-- Icons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/static/image/apple-touch-icon.png">
@@ -155,11 +155,7 @@ body {
         socket.on('heartbeat', default_handler['heartbeat']);
 
         socket.on('leaderboard', function (msg) {
-            if (msg && 'last_race' in msg) {
-                var race = msg.last_race;
-            } else {
-                var race = msg.current;
-            }
+            var race = msg.current;
 
             var heatname = __('Heat') + ' ' + race.heat;
             if (race.displayname) {

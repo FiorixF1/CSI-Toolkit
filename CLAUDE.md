@@ -10,6 +10,8 @@ Rotorhazard is installed on the current machine and you can consult the source c
 
 Server can be run or restarted through `rhim`. It runs on `localhost:5000`.
 
+Restarting the server is needed only if you change the Python scripts. It is not needed if you change the HTML, CSS or JS files.
+
 Paths in `ddr_overlays/ddr_overlays.py` are relative to the RotorHazard data directory and hardcode `plugins/csi_toolkit/...` (countries.json, teams.txt, team logo uploads), so the plugin folder must keep the name `csi_toolkit`. Pilot avatars are written to `shared/avatars/`.
 
 ## Architecture
