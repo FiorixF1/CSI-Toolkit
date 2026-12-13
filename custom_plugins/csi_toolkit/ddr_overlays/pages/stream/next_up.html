@@ -53,6 +53,7 @@
         'result_data',
         'heat_data',
         'class_data',
+        'frequency_data',
         'leaderboard',
         'race_status',
     ];
@@ -60,6 +61,8 @@
     rotorhazard.show_messages = false;
 
     var ddr_pilot_data;
+    var ddr_frequency_data = [];
+    var ddr_last_race;
     var ddr_race_data;
     var ddr_heat_data;
     var ddr_class_data;
@@ -75,6 +78,12 @@
         rotorhazard.timer.race.duration_tenths = msg.race_time_sec * 10;
 
         rotorhazard.timer.race.start(race_start_pi, staging_start_pi);
+    }
+
+    function render_nextup(race) {
+        let leaderboard_type = race.leaderboard.meta.primary_leaderboard;
+        $('#nextup_pilot_box').empty();
+        build_nextup(race.leaderboard[leaderboard_type], 'current', race.leaderboard.meta, ddr_pilot_data, false, ddr_frequency_data);
     }
 
     $(document).ready(function () {
@@ -107,14 +116,20 @@
 
         socket.on('heartbeat', default_handler['heartbeat']);
 
+        socket.on('frequency_data', function (msg) {
+            ddr_frequency_data = msg.fdata;
+            if (ddr_last_race) {
+                render_nextup(ddr_last_race);
+            }
+        });
+
         socket.on('leaderboard', function (msg) {
             var race = msg.current;
 
             $('.curr_heat_title').html(race.displayname);
 
-            leaderboard_type = race.leaderboard.meta.primary_leaderboard;
-            $('#nextup_pilot_box').empty();
-            build_nextup(race.leaderboard[leaderboard_type], 'current', race.leaderboard.meta, ddr_pilot_data);
+            ddr_last_race = race;
+            render_nextup(race);
             updateRaceImage(race);
         });
 

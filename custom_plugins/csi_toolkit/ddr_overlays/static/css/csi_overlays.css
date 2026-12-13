@@ -84,6 +84,26 @@
             drop-shadow(0px 0px 5px black);
 }
 
+/* Frequenza del pilota sotto la card (Next Up) */
+.nextup_channel {
+    font-family: 'BebasNeue';
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-align: center;
+    color: #ffffff;
+    margin-top: 6px;
+    text-shadow: 0px 0px 4px black,
+                 0px 0px 8px black;
+}
+
+/* Stessi colori della pagina Live Results */
+.nextup_channel.channel-r1 { color: #3d8bff; }
+.nextup_channel.channel-f2 { color: #ff3030; }
+.nextup_channel.channel-f4 { color: #46d65f; }
+.nextup_channel.channel-r7 { color: #b45cff; }
+.nextup_channel.channel-r8 { color: #32dfff; }
+
 img#raceImage {
     max-width: 300px;
     margin: 0 auto;

@@ -168,8 +168,19 @@ setInterval(function() { $(".priority-message-interrupt.popup button.mfp-close")
 
 
 
+/* Returns the channel label (e.g. "R1") of the node assigned to the pilot */
+function getChannelLabel(pilot, ddr_frequency_data) {
+    if (ddr_frequency_data && pilot && typeof pilot.node !== 'undefined') {
+        const freq = ddr_frequency_data[pilot.node];
+        if (freq && freq.band && freq.channel) {
+            return freq.band + freq.channel;
+        }
+    }
+    return undefined;
+}
+
 /* HTML generators */
-function build_nextup(leaderboard, display_type, meta, ddr_pilot_data, show_position=false) {
+function build_nextup(leaderboard, display_type, meta, ddr_pilot_data, show_position=false, ddr_frequency_data=null) {
     if (typeof(display_type) === 'undefined') {
         var display_type = 'by_race_time';
     }
@@ -198,6 +209,11 @@ function build_nextup(leaderboard, display_type, meta, ddr_pilot_data, show_posi
         }
         html += '<div class="container-figurina"> <img src="' + pilotImg + '" alt="Avatar"></div>';
         html += '<div class="bottom-container"><div class="nextup_flag"><img src="' + flagImg + '"></div><div class="center-pilot-card"><div class="nextup_pilot_title">' + pilot_name + '</div><div class="container-team">' + (leaderboard[i].team_name || '-') + '</div></div><div class="team-logo"><img src="' + teamImg + '"></div></div>';
+        if (ddr_frequency_data) {
+            let channel_label = getChannelLabel(leaderboard[i], ddr_frequency_data);
+            let channel_class = channel_label ? ' channel-' + channel_label.toLowerCase() : '';
+            html += '<div class="nextup_channel' + channel_class + '">' + (channel_label || '&nbsp;') + '</div>';
+        }
         html += '</div>';
 
         $('#nextup_pilot_box').append(html);
@@ -221,6 +237,9 @@ function build_nextup(leaderboard, display_type, meta, ddr_pilot_data, show_posi
         }
         html += '<div class="container-figurina"> <img src="' + pilotImg + '" alt="Avatar"></div>';
         html += '<div class="bottom-container"><div class="nextup_flag"><img src="' + flagImg + '"></div><div class="center-pilot-card"><div class="nextup_pilot_title">' + pilot_name + '</div><div class="container-team">' + ('-') + '</div></div><div class="team-logo"><img src="' + teamImg + '"></div></div>';
+        if (ddr_frequency_data) {
+            html += '<div class="nextup_channel">&nbsp;</div>';
+        }
         html += '</div>';
 
         $('#nextup_pilot_box').append(html);
@@ -487,13 +506,7 @@ function build_results(leaderboard, display_type='by_race_time', meta={}, number
 
         row.append(`<td class="pilot">${pilot.callsign}</td>`);
 
-        let channel_label;
-        if (ddr_frequency_data && typeof pilot.node !== 'undefined') {
-            let node_index = pilot.node;
-            if (ddr_frequency_data[node_index] && ddr_frequency_data[node_index].band && ddr_frequency_data[node_index].channel) {
-                channel_label = ddr_frequency_data[node_index].band + ddr_frequency_data[node_index].channel;
-            }
-        }
+        const channel_label = getChannelLabel(pilot, ddr_frequency_data);
         const channel_class = channel_label ? ` channel-${channel_label.toLowerCase()}` : '';
         row.append(`<td class="channel${channel_class}">${channel_label || ''}</td>`);
 
