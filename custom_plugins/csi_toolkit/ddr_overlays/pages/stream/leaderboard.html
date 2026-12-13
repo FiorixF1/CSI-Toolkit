@@ -45,6 +45,20 @@
     font-weight: normal;
     font-style: normal;
 }
+
+#ddr_leaderboard32.leaderboard_2col {
+    display: flex;
+    flex-direction: row; /* stream.css imposta column su main */
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px;
+    width: max-content;
+    margin: 0 auto;
+}
+
+#ddr_leaderboard32.leaderboard_2col .leaderboard_fai_page:empty {
+    display: none;
+}
 </style>
 
 </head>
@@ -68,6 +82,17 @@
         var ddr_pilot_data;
         var result_data;
         var streamclass = '{{ class_id }}';
+
+        // riduce le due colonne (larghezza naturale ~2400px) alla larghezza della finestra
+        function fitToWidth() {
+            var main = document.getElementById('ddr_leaderboard32');
+            main.style.zoom = 1;
+            var naturalWidth = main.scrollWidth;
+            if (naturalWidth > 0) {
+                main.style.zoom = Math.min(1, window.innerWidth / naturalWidth);
+            }
+        }
+        window.addEventListener('resize', fitToWidth);
 
         $(document).ready(function () {
             if (!{{ class_id }}) {
@@ -130,8 +155,8 @@
                                 }
 
                                 if (leaderboard) {
-                                    // Elimina tutte le righe dopo la 32-esima
-                                    leaderboard.find('tbody tr').filter(':nth-child(n+33)').remove();
+                                    // Elimina tutte le righe dopo la 16-esima (due colonne da 8)
+                                    leaderboard.find('tbody tr').filter(':nth-child(n+17)').remove();
 
                                     // Calcola il numero di pagine in base al numero di righe
                                     var rows = leaderboard.find('tbody tr');
@@ -156,17 +181,13 @@
                                         $(pageId).html(pageLeaderboard);
                                     }
 
-                                    // Elimina i div non utilizzati se ci sono meno di 4 pagine
-                                    for (var j = numPages + 1; j <= 4; j++) {
-                                        $('#leaderboard_fai_p' + j).remove();
-                                    }
-
-                                    // When pilots are <= 16, show them on two columns instead of four
-                                    if (numPages <= 2) {
-                                        $('.leaderboard_fai_page').width('calc(50% - 20px)');
+                                    // Svuota la seconda colonna se non serve (senza rimuoverla, i piloti potrebbero aumentare)
+                                    for (var j = numPages + 1; j <= 2; j++) {
+                                        $('#leaderboard_fai_p' + j).empty();
                                     }
 
                                     render_pilots(ddr_pilot_data);
+                                    fitToWidth();
                                 } else {
                                     display_nothing()
                                 }
@@ -186,25 +207,10 @@
 
     </script>
 
-    <main class="page-streamclass leaderboard_fs" id="ddr_leaderboard32">
+    <main class="page-streamclass leaderboard_2col" id="ddr_leaderboard32">
 
-        <!--Display the race leaderboard-->
-
-        <div id="leaderboard_fai_p1" class="leaderboard_fai_page active" >
-
-        </div>
-
-        <div id="leaderboard_fai_p2" class="leaderboard_fai_page" >
-
-        </div>
-
-        <div id="leaderboard_fai_p3" class="leaderboard_fai_page" >
-
-        </div>
-
-        <div id="leaderboard_fai_p4" class="leaderboard_fai_page" >
-
-        </div>
+        <div id="leaderboard_fai_p1" class="leaderboard_fai_page active"></div>
+        <div id="leaderboard_fai_p2" class="leaderboard_fai_page active"></div>
 
     </main>
 
