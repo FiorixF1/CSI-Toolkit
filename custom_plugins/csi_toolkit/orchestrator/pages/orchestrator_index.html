@@ -803,6 +803,16 @@
       $('#finalineConfirm').click(() => confirmFinalineToggle());
     });
 
+    // link alle singole pagine fisse della leaderboard qualifiche (8 piloti per pagina, max 4 pagine)
+    function leaderboardPageLinks(ev) {
+      const numPages = Math.min(Math.ceil(get_number_of_pilots_from_format(ev.bracket_type) / 8), 4);
+      let html = '';
+      for (let p = 1; p <= numPages; p++) {
+        html += `<a href="/ddr_overlays/stream/leaderboard_pages/${ev.bracket_type}/${ev.classes.qualifier.id}?page=${p}">Leaderboard (page ${p})</a>`;
+      }
+      return html;
+    }
+
     // Rendering eventi esistenti
     function loadEvents() {
       $('#eventsContainer').html('<div class="small">Caricamento...</div>');
@@ -865,7 +875,8 @@
               </div>
               <h5>Qualifiche</h5>
               <div class="event-links">
-                <a href="/ddr_overlays/stream/leaderboard_pages/${ev.bracket_type}/${ev.classes.qualifier.id}">Leaderboard</a>
+                <a href="/ddr_overlays/stream/leaderboard_pages/${ev.bracket_type}/${ev.classes.qualifier.id}">Leaderboard (auto swipe)</a>
+                ${leaderboardPageLinks(ev)}
               </div>
               <h5>Finali (brackets)</h5>
               <div class="event-links">

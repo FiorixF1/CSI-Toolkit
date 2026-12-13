@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -69,30 +69,34 @@
         var result_data;
         var streamclass = '{{ class_id }}';
 
-        function carousel() {
-            var currentPage = 1; // Start bij pagina 1
-            var totalPages = document.querySelectorAll('.leaderboard_fai_page').length; // Telt het aantal pagina's
-            var pages = document.querySelectorAll('.leaderboard_fai_page'); // Selecteert alle pagina's
-            var paginationText = document.getElementById('leaderboard_pagination'); // Selecteert de paginatie div
-            paginationText.textContent = 'page ' + currentPage + '/' + totalPages; // Initialization
+        /* Paginazione.
+         * URL: ?page=N mostra sempre la pagina N (ferma), ?page=auto o nessun parametro alterna le pagine.
+         *      ?interval=S imposta i secondi di rotazione in modalità auto (default 10).
+         * Il timer viene creato una sola volta: result_data arriva spesso e non deve
+         * creare nuovi timer (prima si accumulavano e in OBS le pagine cambiavano a raffica). */
+        const urlParams = new URLSearchParams(window.location.search);
+        const fixedPage = parseInt(urlParams.get('page'), 10) || 0; // 0 = auto
+        const rotationSeconds = parseFloat(urlParams.get('interval')) || 10;
 
-            function rotatePages() {
-                // Verwijder 'active' klasse van alle pagina's
-                pages.forEach(page => page.classList.remove('active'));
+        var currentPage = fixedPage || 1;
+        var totalPages = 1;
+        var rotationTimer = null;
 
-                // Voeg 'active' klasse toe aan de huidige pagina
-                document.getElementById('leaderboard_fai_p' + currentPage).classList.add('active');
+        function showPage(n) {
+            currentPage = Math.min(Math.max(n, 1), totalPages);
+            $('.leaderboard_fai_page').removeClass('active');
+            $('#leaderboard_fai_p' + currentPage).addClass('active');
+            $('#leaderboard_pagination').text('page ' + currentPage + '/' + totalPages);
+        }
 
-                // Update de paginatie tekst
-                paginationText.textContent = 'page ' + currentPage + '/' + totalPages;
-
-                // Bereken de volgende pagina
-                currentPage = (currentPage % totalPages) + 1;
+        function startRotation() {
+            if (fixedPage || rotationTimer) {
+                return;
             }
-
-            // Stel de interval in om de functie elke 5 seconden te roepen
-            setInterval(rotatePages, 15000);
-        };
+            rotationTimer = setInterval(function () {
+                showPage((currentPage % totalPages) + 1);
+            }, rotationSeconds * 1000);
+        }
 
         $(document).ready(function () {
             if (!{{ class_id }}) {
@@ -181,15 +185,17 @@
                                         $(pageId).html(pageLeaderboard);
                                     }
 
-                                    // Elimina i div non utilizzati se ci sono meno di 4 pagine
+                                    // Svuota le pagine non utilizzate (senza rimuoverle, i piloti potrebbero aumentare)
                                     for (var j = numPages + 1; j <= 4; j++) {
-                                        $('#leaderboard_fai_p' + j).remove();
+                                        $('#leaderboard_fai_p' + j).empty();
                                     }
 
                                     render_pilots(ddr_pilot_data);
 
-                                    // Start carousel
-                                    carousel();
+                                    // Aggiorna le pagine senza toccare il timer
+                                    totalPages = Math.max(numPages, 1);
+                                    showPage(fixedPage || currentPage);
+                                    startRotation();
                                 } else {
                                     display_nothing()
                                 }
